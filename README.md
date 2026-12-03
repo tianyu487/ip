@@ -4,6 +4,9 @@ littleDaisy is a friendly desktop task manager that keeps todos, deadlines, and
 events in a local data file. See the [User Guide](docs/README.md) for the full
 command reference.
 
+- [What I built](docs/Features.md) — features, design, and the engineering practices behind them
+- [Test coverage](docs/TestCoverage.md) — 23 JUnit tests; 64 % of lines overall, 91 % of the core logic
+
 ## Setting up in Intellij
 
 Prerequisites: JDK 25, update Intellij to the most recent version.
@@ -25,4 +28,5 @@ Prerequisites: JDK 25, update Intellij to the most recent version.
 - Run the JavaFX interface with `./gradlew run` (macOS/Linux) or `gradlew.bat run` (Windows).
 - Run the original text interface from `LittleDaisy.main()` in the IDE.
 - Run tests and coding-standard checks with `./gradlew check`.
+- Measure test coverage with `./gradlew test jacocoTestReport`; open `build/reports/jacoco/test/html/index.html`.
 - Build the executable fat JAR with `./gradlew shadowJar`; the output is `build/libs/littleDaisy.jar`.

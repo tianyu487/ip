@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'application'
     id 'checkstyle'
+    id 'jacoco'
     id 'com.gradleup.shadow' version '9.5.1'
 }
 
@@ -41,8 +42,16 @@ checkstyle {
     toolVersion = '10.26.1'
 }
 
+jacoco {
+    // 0.8.14 is the first JaCoCo release that officially supports Java 25 class files.
+    toolVersion = '0.8.14'
+}
+
 test {
     useJUnitPlatform()
+
+    // Write the coverage report whenever the tests run, even if some of them fail.
+    finalizedBy jacocoTestReport
 
     testLogging {
         events 'passed', 'skipped', 'failed'
@@ -52,6 +61,16 @@ test {
         showCauses = true
         showStackTraces = true
         showStandardStreams = false
+    }
+}
+
+jacocoTestReport {
+    dependsOn test
+
+    reports {
+        // HTML for people; XML for tools such as IDE plugins and coverage services.
+        html.required = true
+        xml.required = true
     }
 }
 
