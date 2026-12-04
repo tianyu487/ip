@@ -92,4 +92,26 @@ class ParserTest {
         assertThrows(LittleDaisyException.class,
                 () -> Parser.parseEvent("meeting /from 2pm /to 4pm /to 5pm"));
     }
+
+    @Test
+    void parseTodo_blankDescription_exceptionThrown() {
+        LittleDaisyException e = assertThrows(LittleDaisyException.class,
+                () -> Parser.parseTodo("   "));
+
+        assertEquals("The description of a todo cannot be empty.", e.getMessage());
+    }
+
+    @Test
+    void parseTodo_description_todoWithThatDescriptionReturned() throws LittleDaisyException {
+        assertEquals("read book", Parser.parseTodo("read book").getDescription());
+    }
+
+    @Test
+    void parseTaskIndex_numberTooLargeForInt_exceptionThrown() {
+        // Passes the digits-only check but overflows Integer.parseInt.
+        LittleDaisyException e = assertThrows(LittleDaisyException.class,
+                () -> Parser.parseTaskIndex("99999999999", 3));
+
+        assertEquals("A task number should be a number.", e.getMessage());
+    }
 }

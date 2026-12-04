@@ -3,7 +3,7 @@
 littleDaisy is my individual project (iP) for CS2103T, AY2026/27 Semester 1: a desktop task manager with a
 chat-style JavaFX window and a text interface, built up over about a month from an empty `Duke` template.
 Everything described here — design, code, tests, documentation and build setup — is my own work
-(about 1,400 lines of Java in 16 classes, plus 290 lines of tests).
+(about 1,400 lines of Java in 16 classes, plus about 600 lines of tests).
 
 - User guide: [README.md](README.md)
 - Test coverage: [TestCoverage.md](TestCoverage.md)
@@ -74,7 +74,7 @@ flowchart LR
 |---|---|---|
 | Object-oriented design | Split the original single class into `Parser`, `TaskList`, `Storage`, `Ui` and a task hierarchy; grouped them into packages | `A-MoreOOP`, `A-Packages` |
 | Enum for command words | `Command` enum with an `UNKNOWN` constant instead of string comparisons | `A-Enums` |
-| Automated tests | 23 JUnit 5 tests covering parsing, storage, the task list and end-to-end commands | `A-JUnit`, `A-MoreTesting` |
+| Automated tests | 52 JUnit 5 tests covering parsing, storage, the task model and end-to-end commands — 100 % of lines in the core packages, measured with JaCoCo (23 tests at `v0.2`, completed afterwards) | `A-JUnit`, `A-MoreTesting` |
 | Assertions | `TaskList.get` / `delete` assert that the index is valid | `A-Assertions` |
 | Streams | `find` and the duplicate check are stream pipelines | `A-Streams` |
 | Varargs | `Ui.joinLines(String...)` and `Ui.showMessage(String...)` | `A-Varargs` |

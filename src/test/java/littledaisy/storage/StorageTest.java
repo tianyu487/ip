@@ -80,4 +80,102 @@ class StorageTest {
 
         assertThrows(LittleDaisyException.class, storage::load);
     }
+
+    @Test
+    void saveThenLoad_descriptionsWithTabNewlineAndBackslash_restoredExactly()
+            throws LittleDaisyException {
+        // Tabs and newlines separate fields and records in the data file, so they must be escaped.
+        Storage storage = new Storage(tempDirectory.resolve("tasks.txt"));
+        TaskList original = new TaskList();
+        original.add(new Todo("line one\nline two"));
+        original.add(new Event("a\tb", "C:\\temp", "end\\"));
+
+        storage.save(original);
+        List<Task> loaded = storage.load();
+
+        assertEquals("line one\nline two", loaded.get(0).getDescription());
+        Event event = (Event) loaded.get(1);
+        assertEquals("a\tb", event.getDescription());
+        assertEquals("C:\\temp", event.getFrom());
+        assertEquals("end\\", event.getTo());
+    }
+
+    @Test
+    void load_blankLinesBetweenRecords_blankLinesSkipped()
+            throws IOException, LittleDaisyException {
+        Path file = tempDirectory.resolve("tasks.txt");
+        Files.writeString(file, "T\t0\tfirst\n\n   \nT\t1\tsecond\n", StandardCharsets.UTF_8);
+
+        List<Task> loaded = new Storage(file).load();
+
+        assertEquals(2, loaded.size());
+        assertTrue(loaded.get(1).isDone());
+    }
+
+    @Test
+    void load_invalidRecordOnLaterLine_errorNamesThatLine() throws IOException {
+        Path file = tempDirectory.resolve("tasks.txt");
+        Files.writeString(file, "T\t0\tfine\nT\t0\tfine too\nX\t0\tunknown type\n",
+                StandardCharsets.UTF_8);
+
+        LittleDaisyException e = assertThrows(LittleDaisyException.class,
+                () -> new Storage(file).load());
+
+        assertEquals("Saved task data is invalid at line 3.", e.getMessage());
+    }
+
+    @Test
+    void load_doneFlagOtherThanZeroOrOne_exceptionThrown() throws IOException {
+        Path file = tempDirectory.resolve("tasks.txt");
+        Files.writeString(file, "T\tyes\tread book", StandardCharsets.UTF_8);
+
+        assertThrows(LittleDaisyException.class, () -> new Storage(file).load());
+    }
+
+    @Test
+    void load_unknownEscapeSequence_exceptionThrown() throws IOException {
+        Path file = tempDirectory.resolve("tasks.txt");
+        Files.writeString(file, "T\t0\tread \\q book", StandardCharsets.UTF_8);
+
+        assertThrows(LittleDaisyException.class, () -> new Storage(file).load());
+    }
+
+    @Test
+    void load_descriptionEndingInLoneBackslash_exceptionThrown() throws IOException {
+        Path file = tempDirectory.resolve("tasks.txt");
+        Files.writeString(file, "T\t0\tread book\\", StandardCharsets.UTF_8);
+
+        assertThrows(LittleDaisyException.class, () -> new Storage(file).load());
+    }
+
+    @Test
+    void load_invalidDeadlineDate_exceptionThrown() throws IOException {
+        Path file = tempDirectory.resolve("tasks.txt");
+        Files.writeString(file, "D\t0\tsubmit\t2026-13-01", StandardCharsets.UTF_8);
+
+        assertThrows(LittleDaisyException.class, () -> new Storage(file).load());
+    }
+
+    @Test
+    void load_dataPathIsADirectory_readErrorReported() throws IOException {
+        // A directory exists at the path but cannot be read as a text file.
+        Path directory = Files.createDirectory(tempDirectory.resolve("tasks.txt"));
+
+        LittleDaisyException e = assertThrows(LittleDaisyException.class,
+                () -> new Storage(directory).load());
+
+        assertEquals("I couldn't read the saved tasks.", e.getMessage());
+    }
+
+    @Test
+    void save_parentPathIsAFile_saveErrorReported() throws IOException {
+        // The "data" folder cannot be created because a regular file already has that name.
+        Path blocker = Files.writeString(tempDirectory.resolve("data"), "not a folder");
+        Storage storage = new Storage(blocker.resolve("tasks.txt"));
+
+        LittleDaisyException e = assertThrows(LittleDaisyException.class,
+                () -> storage.save(new TaskList()));
+
+        assertEquals("I couldn't save the task list.", e.getMessage());
+    }
 }

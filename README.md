@@ -5,7 +5,7 @@ events in a local data file. See the [User Guide](docs/README.md) for the full
 command reference.
 
 - [What I built](docs/Features.md) — features, design, and the engineering practices behind them
-- [Test coverage](docs/TestCoverage.md) — 23 JUnit tests; 64 % of lines overall, 91 % of the core logic
+- [Test coverage](docs/TestCoverage.md) — 52 JUnit tests; 72 % of lines overall, 100 % of the core logic
 
 ## Setting up in Intellij
 
